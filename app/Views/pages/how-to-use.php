@@ -18,7 +18,7 @@
           <?php if ($i === 0): ?>
             <a class="link-arrow" href="<?= e(install_url()) ?>"<?= link_attrs(install_url()) ?>><?= e(setting('install_label')) ?> <?= icon('i-arrow') ?></a>
           <?php elseif ($i === 1): ?>
-            <a class="link-arrow" href="/#features">See what you can offer <?= icon('i-arrow') ?></a>
+            <a class="link-arrow" href="/features">See what you can offer <?= icon('i-arrow') ?></a>
           <?php else: ?>
             <a class="link-arrow" href="/pricing">Check what your plan includes <?= icon('i-arrow') ?></a>
           <?php endif; ?>

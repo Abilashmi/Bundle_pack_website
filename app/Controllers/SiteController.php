@@ -12,7 +12,7 @@ final class SiteController
     public function home(): void
     {
         $pricing = Content::get('pricing');
-        $faqs = Content::get('faqs');
+        $faqs = array_values(array_filter(Content::get('faqs'), static fn($f) => $f['home']));
 
         View::render('pages/home', [
             'hero'         => Content::get('hero'),
@@ -47,13 +47,27 @@ final class SiteController
         View::render('pages/pricing', [
             'pricing' => $pricing,
             'faqs' => $faqs,
-            'cta' => Content::get('cta'),
             'seo' => [
-                'title' => 'Pricing | ' . setting('site_name'),
-                'description' => $pricing['lead'] . ' Free, Lite ($9/month) and Starter ($29/month), with zero commissions.',
+                'title' => $pricing['page']['seo']['title'],
+                'description' => $pricing['page']['seo']['description'],
                 'path' => '/pricing',
                 'jsonld' => [Schema::software($pricing['plans']), Schema::faq($faqs),
                     Schema::breadcrumbs([['Home', '/'], ['Pricing', '/pricing']])],
+            ],
+        ]);
+    }
+
+    public function features(): void
+    {
+        $page = Content::get('features_page');
+
+        View::render('pages/features', [
+            'page' => $page,
+            'seo' => [
+                'title' => $page['seo']['title'],
+                'description' => $page['seo']['description'],
+                'path' => '/features',
+                'jsonld' => [Schema::breadcrumbs([['Home', '/'], ['Features', '/features']])],
             ],
         ]);
     }

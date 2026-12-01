@@ -39,7 +39,7 @@ router.php           routing for PHP's built-in server
 
 ## Pages
 
-`/`, `/pricing`, `/how-to-use`, `/case-studies`, `/case-studies/{slug}`, `/blog`, `/guides`,
+`/`, `/features`, `/pricing`, `/how-to-use`, `/case-studies`, `/case-studies/{slug}`, `/blog`, `/guides`,
 `/tutorials` (each with `/{slug}`, `/category/{slug}`, `/tag/{slug}` and `?q=` search),
 `/contact`, `/about`, `/privacy`, `/terms`, and a 404 page.
 
@@ -59,6 +59,9 @@ The cart is kept for the browser session.
 ## Content rules
 
 - Homepage copy comes word for word from `preview.html`.
+- `/features` and `/pricing` copy comes word for word from `features.html` and `pricing.html`
+  (`features_page` and `pricing` in `database/seeds/content.php`). Plan names on the homepage
+  feature cards and FAQ follow the same plans.
 - Nothing is invented. Empty settings (install link, social links, legal pages) hide their
   element on the live site; in local mode, unset social icons show as dashed placeholders.
 - Sections for testimonials and logos stay hidden until there is at least one entry.

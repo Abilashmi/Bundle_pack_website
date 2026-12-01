@@ -7,7 +7,6 @@
     <?php foreach ($plans as $p): ?>
       <article class="plan<?= $p['popular'] ? ' plan--popular' : '' ?> reveal" data-plan="<?= e($p['key']) ?>">
         <?php if ($p['badge']): ?><span class="plan__badge"><?= e($p['badge']) ?></span><?php endif; ?>
-        <span class="plan__fit" data-plan-fit><?= icon('i-check') ?>Fits your store</span>
         <h3 class="plan__name"><?= e($p['name']) ?></h3>
         <p class="plan__price">
           <span data-price="month"><?= e(money($p['month'])) ?><small>/month</small></span>

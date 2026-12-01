@@ -11,7 +11,6 @@
       <h2 class="sec-title" id="pricing-title"><?= e($pricing['title']) ?></h2>
       <p class="sec-lead"><?= e($pricing['lead']) ?></p>
     </header>
-    <?= view('partials/plan-finder', ['pricing' => $pricing]) ?>
     <?= view('partials/plans', ['plans' => $pricing['plans']]) ?>
     <p class="pricing__more"><a class="link-arrow" href="/pricing">Compare every plan in detail <?= icon('i-arrow') ?></a></p>
   </div>

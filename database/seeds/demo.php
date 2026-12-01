@@ -67,7 +67,7 @@ return [
     // product words, a discount (e.g. "15%") and pack sizes (e.g. "buy 3"), then builds
     // the offer from these groups. Groups are checked in order; the first match wins.
     'ai' => [
-        'credits'     => 10,   // matches the Free plan's AI prompt credits
+        'credits'     => 10,   // demo budget only; the Starter plan includes 30 AI prompt credits
         'greeting'    => 'Hi, I am BRIX AI. Tell me what you want to sell more of, and I will set up the offer for you.',
         'suggestions' => ['Make a mask night bundle with 10% off', 'Buy 3 serums and save 15%', 'Bundle a morning routine'],
         'tweaks'      => ['Make the discount bigger', 'Swap a product', 'Add it to my cart'],
@@ -91,6 +91,15 @@ return [
         ],
         'fallback' => ['name' => 'Bestseller trio', 'items' => ['first-light', 'cloud-drift', 'water-thread']],
     ],
+
+    // Coupons shown in the cart (/features). Sample codes for the demo store only.
+    'coupons' => [
+        ['code' => 'SAVE10',   'text' => '10% off your order'],
+        ['code' => 'FREESHIP', 'text' => 'Free shipping on this order'],
+    ],
+
+    // Progress bar widget on /features: quick adds that move the shared cart's bar.
+    'progress' => ['add' => ['fold-and-pause', 'water-thread', 'comfort-fold']],
 
     // Rewards progress bar in the cart drawer. Thresholds use the merchandise subtotal.
     'rewards' => [

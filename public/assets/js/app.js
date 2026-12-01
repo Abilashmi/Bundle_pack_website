@@ -189,17 +189,6 @@
         if (fresh) list.scrollTop = Math.max(0, fresh.offsetTop - list.offsetTop - 6);
         $('[data-dc-count]', cart).textContent = `${c.n} ${c.n === 1 ? 'item' : 'items'}`;
 
-        $('[data-rw-fill]', cart).style.width = `${Math.min(c.sub / maxAt, 1) * 100}%`;
-        $$('[data-rw-node]', cart).forEach((node, i) => {
-          node.classList.toggle('is-on', c.on[i]);
-          if (newly[i]) { if (!reduce) restartAnim(node, 'is-pop'); burst(node); }
-        });
-        $$('[data-rw-label]', cart).forEach((li, i) => li.classList.toggle('is-on', c.on[i]));
-        const m = $('[data-rw-msg]', cart);
-        m.innerHTML = msg.html;
-        m.classList.toggle('is-win', msg.win);
-        if (anyNew && !reduce) restartAnim(m, 'is-flash');
-
         $('[data-dc-upsell]', cart).hidden = ups.length === 0;
         $('[data-dc-rail]', cart).innerHTML = ups.map((h) => {
           const unlocks = c.next && c.sub + P[h].price >= c.next.at - 0.001;
@@ -221,6 +210,21 @@
         saved.hidden = c.saved < 0.005;
         $('b', saved).textContent = fmt(c.saved);
       });
+
+      // Rewards bars: inside each cart and on their own (progress widget).
+      $$('[data-rw]').forEach((rw) => {
+        $('[data-rw-fill]', rw).style.width = `${Math.min(c.sub / maxAt, 1) * 100}%`;
+        $$('[data-rw-node]', rw).forEach((node, i) => {
+          node.classList.toggle('is-on', c.on[i]);
+          if (newly[i]) { if (!reduce) restartAnim(node, 'is-pop'); burst(node); }
+        });
+        $$('[data-rw-label]', rw).forEach((li, i) => li.classList.toggle('is-on', c.on[i]));
+        const m = $('[data-rw-msg]', rw);
+        m.innerHTML = msg.html;
+        m.classList.toggle('is-win', msg.win);
+        if (anyNew && !reduce) restartAnim(m, 'is-flash');
+      });
+      $$('[data-rw-sub]').forEach((el) => { el.textContent = fmt(c.sub); });
       prevOn = c.on;
     };
 
@@ -259,6 +263,8 @@
       if (t.dataset.dcAdd) {
         add(lineFor(t.dataset.dcAdd));
         refocus = '[data-dc-add], [data-dc-checkout]';
+        // Quick-add buttons outside a cart are not re-rendered, so confirm on the button.
+        if (!cart) flash(t, 'Added');
       } else if (t.dataset.dcInc) {
         const l = state.lines.find((x) => x.id === t.dataset.dcInc);
         if (l) setQty(l.id, l.qty + 1);
@@ -535,7 +541,7 @@
           await reply(r.html, r.offer);
         }
         if (credits <= 0) {
-          await reply('That was your last demo credit. In the app, the Free plan includes 10 AI credits, Lite 20 and Starter 30. <a href="/pricing">See the plans</a>');
+          await reply('That was your last demo credit. In the app, BRIX AI is on the Starter plan, with 30 AI prompt credits. <a href="/pricing">See the plans</a>');
           input.placeholder = 'Out of demo credits';
         }
         setChips(offer ? A.tweaks : A.suggestions);
@@ -548,85 +554,14 @@
     renderCarts();
   }
 
-  /* ---------- Plan finder ---------- */
-  function finder() {
-    $$('[data-finder]').forEach((root) => {
-      const plans = JSON.parse(root.dataset.plans);
-      const max = Number(root.dataset.max);
-      const range = $('[data-finder-range]', root);
-      const out = $('[data-finder-out]', root);
-      const wants = $$('[data-want]', root);
-      const segs = $$('[data-seg]', root);
-      const perks = $$('[data-perk-tier]', root);
-      const res = $('[data-finder-result]', root);
-      const rName = $('[data-r-name]', root);
-      const rPrice = $('[data-r-price]', root);
-      const rAlt = $('[data-r-alt]', root);
-      const rCredits = $('[data-r-credits]', root);
-      const rWhy = $('[data-r-why]', root);
-      const rCta = $('[data-r-cta]', root);
-      const install = { href: rCta.getAttribute('href'), target: rCta.getAttribute('target'), rel: rCta.getAttribute('rel') };
-      const cards = $$('[data-plan]', root.parentElement);
-      const top = plans[plans.length - 1];
-      let last = null;
-
-      const volumeTier = (n) => { const i = plans.findIndex((p) => n <= p.max); return i === -1 ? plans.length : i; };
-      const setLink = (href, ext) => {
-        rCta.setAttribute('href', href);
-        if (ext && install.target) { rCta.setAttribute('target', install.target); rCta.setAttribute('rel', install.rel || 'noopener'); }
-        else { rCta.removeAttribute('target'); rCta.removeAttribute('rel'); }
-      };
-
-      const render = () => {
-        const n = Number(range.value);
-        const vt = volumeTier(n);
-        const ft = wants.filter((w) => w.checked).reduce((m, w) => Math.max(m, Number(w.dataset.want)), 0);
-        const t = Math.max(vt, ft);
-        const shown = Math.min(t, plans.length - 1);
-        const label = n >= max ? `${max}+` : String(n);
-
-        range.style.setProperty('--p', `${(n / max) * 100}%`);
-        out.textContent = label;
-        range.setAttribute('aria-valuetext', `${label} orders per month`);
-        segs.forEach((s, i) => { s.classList.toggle('is-on', i === t); s.classList.toggle('is-past', i < t); });
-
-        if (t >= plans.length) {
-          rName.textContent = `More than ${top.max} orders`;
-          rPrice.textContent = 'Let’s talk';
-          rAlt.textContent = `Starter covers up to ${top.max} orders per month`;
-          rCredits.textContent = '';
-          rWhy.textContent = `${label} orders a month is more than the listed plans cover. Tell us about your store and we will help you choose.`;
-          rCta.textContent = 'Contact us';
-          setLink(root.dataset.contact, false);
-        } else {
-          const p = plans[t];
-          rName.textContent = p.name;
-          rPrice.textContent = `$${p.month}/month`;
-          rAlt.textContent = p.note;
-          rCredits.textContent = `${p.credits} AI prompt credits`;
-          const range2 = p.range.split(': ').pop();
-          rWhy.textContent = ft > vt
-            ? `${label} orders a month fits ${plans[vt].name}, but ${ft === 2 ? 'packs need' : 'bundles need'} ${p.name}.`
-            : `${label} orders a month fits ${p.name} (${range2}).`;
-          rCta.textContent = p.month === 0 ? 'Install Free' : 'Start Free Trial';
-          setLink(install.href, true);
-        }
-
-        perks.forEach((li) => {
-          const on = Number(li.dataset.perkTier) <= shown;
-          li.classList.toggle('is-on', on);
-          $('[data-perk-state]', li).textContent = on ? ' (included)' : ' (not included)';
-        });
-        cards.forEach((card) => card.classList.toggle('is-match', t < plans.length && card.dataset.plan === plans[t].key));
-
-        if (last !== null && t > last && !reduce) restartAnim(res, 'is-up');
-        last = t;
-      };
-
-      range.addEventListener('input', render);
-      wants.forEach((w) => w.addEventListener('change', render));
-      render();
-    });
+  /* ---------- Coupons widget: copy a sample code ---------- */
+  function coupons() {
+    $$('[data-coupon]').forEach((btn) => btn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.coupon); } catch (err) { return; /* no clipboard access: the code stays visible */ }
+      btn.classList.add('is-added');
+      clearTimeout(Number(btn.dataset.t));
+      btn.dataset.t = String(setTimeout(() => btn.classList.remove('is-added'), 1600));
+    }));
   }
 
   /* ---------- Billing toggle ---------- */
@@ -727,7 +662,7 @@
     setTimeout(() => document.documentElement.classList.add('anim-done'), 2200);
     header();
     demo();
-    finder();
+    coupons();
     billing();
     copyLinks();
     toc();

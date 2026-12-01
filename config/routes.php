@@ -12,6 +12,7 @@ $posts = new PostController();
 $cases = new CaseStudyController();
 
 $r->get('/', fn() => $site->home());
+$r->get('/features', fn() => $site->features());
 $r->get('/pricing', fn() => $site->pricing());
 $r->get('/how-to-use', fn() => $site->howToUse());
 $r->get('/contact', fn() => $site->contact());
